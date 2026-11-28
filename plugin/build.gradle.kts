@@ -16,6 +16,11 @@ dependencies {
         val localIde = providers.environmentVariable("CODEXCOMMIT_IDE_HOME").orNull
         if (localIde != null) local(localIde) else pycharm(providers.gradleProperty("platformVersion").get())
         bundledPlugin("Git4Idea")
+        if (localIde != null && File(localIde, "plugins/platform-vcs-plugin").isDirectory) {
+            bundledPlugin("com.intellij.platform.vcs")
+        }
+        bundledModule("intellij.platform.vcs.core")
+        bundledModule("intellij.platform.vcs.shared")
         bundledModule("intellij.platform.vcs.impl")
         bundledModule("intellij.platform.vcs.impl.shared")
         pluginVerifier()

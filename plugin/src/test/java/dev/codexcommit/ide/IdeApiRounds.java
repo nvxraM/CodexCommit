@@ -60,6 +60,23 @@ public final class IdeApiRounds implements ApplicationStarter {
      picker.setText("  ");settings.apply();require(CodexCommitSettings.getInstance().getExecutable().isEmpty(),"Discovery path changed");
     }catch(com.intellij.openapi.options.ConfigurationException e){throw new RuntimeException(e);}finally{settings.disposeUIResources();CodexCommitSettings.getInstance().setExecutable(saved);}
    });});
+   test("Use PATH clears only the pending setting until Apply",()->{edt(()->{
+    var settings=new CodexCommitConfigurable();String saved=CodexCommitSettings.getInstance().getExecutable();
+    try{CodexCommitSettings.getInstance().setExecutable(root.resolve("saved-native/codex").toString());
+     var panel=(javax.swing.JPanel)settings.createComponent();
+     var row=(javax.swing.JPanel)((java.awt.BorderLayout)panel.getLayout()).getLayoutComponent(java.awt.BorderLayout.NORTH);
+     var picker=(com.intellij.openapi.ui.TextFieldWithBrowseButton)((java.awt.BorderLayout)row.getLayout()).getLayoutComponent(java.awt.BorderLayout.CENTER);
+     var button=(javax.swing.JButton)((java.awt.BorderLayout)row.getLayout()).getLayoutComponent(java.awt.BorderLayout.EAST);
+     String stored=CodexCommitSettings.getInstance().getExecutable();require(!settings.isModified(),"Initial setting modified");
+     require(button.getText().equals("Use PATH"),"Discovery action missing");button.doClick();
+     require(picker.getText().isEmpty()&&settings.isModified(),"Discovery action did not clear pending path");
+     require(CodexCommitSettings.getInstance().getExecutable().equals(stored),"Discovery action saved before Apply");
+     settings.reset();require(picker.getText().equals(stored)&&!settings.isModified(),"Reset did not restore stored path");
+     button.doClick();settings.apply();require(CodexCommitSettings.getInstance().getExecutable().isEmpty()&&!settings.isModified(),"Apply did not enable discovery");
+     button.doClick();require(!settings.isModified(),"Discovery action not idempotent");
+    }catch(com.intellij.openapi.options.ConfigurationException e){throw new RuntimeException(e);}finally{settings.disposeUIResources();CodexCommitSettings.getInstance().setExecutable(saved);}
+   });});
+
    test("tracked modified added deleted and renamed selection",()->{
     Files.writeString(fixture.resolve("delete.py"),"print('delete')\n");Files.writeString(fixture.resolve("old name.py"),"print('rename')\n");git("add","--","delete.py","old name.py");git("-c","user.name=Synthetic QA","-c","user.email=qa@example.invalid","commit","--quiet","-m","Add synthetic files");String rev=git("rev-parse","HEAD");
     Files.writeString(fixture.resolve("baseline.py"),"print('modified')\n");Files.delete(fixture.resolve("delete.py"));Files.move(fixture.resolve("old name.py"),fixture.resolve("new name.py"));Files.writeString(fixture.resolve("added.py"),"print('added')\n");edt(()->LocalFileSystem.getInstance().refreshAndFindFileByNioFile(fixture));

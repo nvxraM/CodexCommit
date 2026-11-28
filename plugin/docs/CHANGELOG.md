@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.17 - return to automatic executable discovery
+
+- Click Use PATH in Settings to clear the pending executable path.
+- Click Apply to save automatic discovery, or Reset to restore the saved path.
+- Include the separate VCS plugin and core module in local SDK builds.
+- Keep unaudited Codex 0.172.0 blocked.
+
 ## 1.1.16 - executable selection in Settings
 
 - Choose the native Codex executable with the IDE file picker.

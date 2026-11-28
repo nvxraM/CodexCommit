@@ -32,6 +32,10 @@ public final class CodexCommitConfigurable implements Configurable {
         label.setLabelFor(executable.getTextField());
         executable.getTextField().getAccessibleContext().setAccessibleName("Native Codex executable");
         row.add(executable, BorderLayout.CENTER);
+        JButton usePath = new JButton("Use PATH");
+        usePath.setToolTipText("Clear this path. Click Apply to use automatic executable discovery.");
+        usePath.addActionListener(event -> { executable.setText(""); executable.getTextField().requestFocusInWindow(); });
+        row.add(usePath, BorderLayout.EAST);
         panel.add(row, BorderLayout.NORTH);
         panel.add(new JLabel("<html>Leave blank to discover the native Codex executable on PATH.<br>"
                 + "Supported native Codex CLI versions: " + CodexRunner.SUPPORTED_CLI_VERSIONS + ".<br>"
