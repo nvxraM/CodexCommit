@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.18 - setup help in Settings
+
+- Open the setup guide from Settings at its requirements section.
+- Keep the current unaudited Codex CLI 0.174.0 blocked.
+- Check the guide link and repeated Settings UI creation in isolated IDE API rounds.
+
 ## 1.1.17 - return to automatic executable discovery
 
 - Click Use PATH in Settings to clear the pending executable path.

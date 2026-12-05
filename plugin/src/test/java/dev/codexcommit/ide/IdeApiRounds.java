@@ -38,6 +38,19 @@ public final class IdeApiRounds implements ApplicationStarter {
   int round=Integer.getInteger("codexcommit.qa.round",1);root=Path.of(System.getProperty("codexcommit.qa.root")).toRealPath();for(String key:List.of("idea.config.path","idea.system.path","idea.plugins.path","idea.log.path","user.home")){require(Path.of(System.getProperty(key)).toAbsolutePath().normalize().startsWith(root),"QA requires isolated directories under its root");}require(Path.of(System.getProperty("codexcommit.qa.git")).isAbsolute(),"QA requires an absolute native Git path");report=root.resolve("result-round-"+round+".txt");Files.writeString(report,"");fixture=Files.createDirectory(root.resolve("round-"+round+"-"+System.currentTimeMillis()));git("init","--quiet","--template=");Files.writeString(fixture.resolve("baseline.py"),"print('baseline')\n");git("add",".");git("-c","user.name=Synthetic QA","-c","user.email=qa@example.invalid","commit","--quiet","-m","Create synthetic baseline");Files.writeString(fixture.resolve("source.py"),"print('selected')\n");project=com.intellij.openapi.project.ex.ProjectManagerEx.getInstanceEx().openProject(fixture,com.intellij.ide.impl.OpenProjectTask.build());edt(()->{GitVcsApplicationSettings.getInstance().setPathToGit(System.getProperty("codexcommit.qa.git"));LocalFileSystem.getInstance().refreshAndFindFileByNioFile(fixture);ProjectLevelVcsManager.getInstance(project).setDirectoryMappings(List.of(new VcsDirectoryMapping(fixture.toString(),"Git")));});
   boolean mapped=false;for(int attempt=0;attempt<100;attempt++){boolean[] ready={false};edt(()->{var vcs=ProjectLevelVcsManager.getInstance(project).getVcsRootObjectFor(file("source.py"));ready[0]=vcs!=null&&vcs.getVcs()!=null&&"Git".equals(vcs.getVcs().getName());});if(ready[0]){mapped=true;break;}Thread.sleep(100);}require(mapped,"QA setup: synthetic Git mapping did not become ready");
   record("ROUND "+round+" actual PyCharm API; synthetic backend; no native GUI input");
+  test("setup guide link preserves settings across repeated UI lifecycles",()->{edt(()->{
+   String saved=CodexCommitSettings.getInstance().getExecutable();
+   var settings=new CodexCommitConfigurable();
+   for(int i=0;i<3;i++)try{
+    var panel=(javax.swing.JPanel)settings.createComponent();
+    var help=(javax.swing.JPanel)((java.awt.BorderLayout)panel.getLayout()).getLayoutComponent(java.awt.BorderLayout.SOUTH);
+    var link=(com.intellij.ui.components.BrowserLink)help.getComponent(0);
+    require(link.getText().equals("Open setup guide")&&link.isEnabled(),"Setup guide action missing");
+    require(link.getUrl().equals("https://github.com/nvxraM/CodexCommit/blob/main/plugin/docs/USAGE.md#requirements"),"Unexpected setup guide destination");
+    require(link.getAccessibleContext().getAccessibleName().equals("Open setup guide"),"Setup guide accessible name missing");
+    require(!settings.isModified()&&CodexCommitSettings.getInstance().getExecutable().equals(saved),"Help changed saved settings");
+   }finally{settings.disposeUIResources();}
+  });});
   test("regression selected addition and unchanged index",()->{String tree=git("write-tree");require(selection().capture().build(()->false).contains("source.py"),"Missing selected path");require(tree.equals(git("write-tree")),"Index altered");});
   test("regression selection freshness",()->{var s=selection();var snapshot=s.capture();snapshot.build(()->false);edt(()->{require(snapshot.isFresh(),"Initial selection stale");s.unversioned.clear();require(!snapshot.isFresh(),"Removed selection retained");});});
   test("regression binary refusal",()->{Files.write(fixture.resolve("binary.txt"),new byte[]{1,0,2});var s=new Selection();s.unversioned.add(file("binary.txt"));refuse(()->s.capture().build(()->false));});

@@ -1,7 +1,7 @@
 <idea-plugin url="https://github.com/nvxraM/CodexCommit">
   <id>local.codex.commitmessage</id>
   <name>CodexCommit</name>
-  <version>1.1.17</version>
+  <version>1.1.18</version>
   <vendor email="nvxram.support@gmail.com" url="https://github.com/nvxraM/CodexCommit">nvxraM</vendor>
   <description><![CDATA[
     <div id="codexcommit-overview">
@@ -19,11 +19,10 @@
     </div>
   ]]></description>
   <change-notes><![CDATA[
-    <h3>Version 1.1.17</h3>
+    <h3>Version 1.1.18</h3>
     <ul>
-      <li>Use the PATH button in Settings to restore automatic executable discovery.</li>
-      <li>Keep the saved path until you click Apply. Reset restores your saved path.</li>
-      <li>Include the VCS dependencies when building with the current PyCharm SDK.</li>
+      <li>Open the setup guide from Settings to check CLI requirements and setup steps.</li>
+      <li>Keep unaudited Codex CLI versions blocked, including 0.174.0.</li>
     </ul>
   ]]></change-notes>
   <idea-version since-build="262.10968.92" until-build="263.*"/>

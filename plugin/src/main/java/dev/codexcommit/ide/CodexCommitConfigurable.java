@@ -4,6 +4,7 @@ import com.intellij.openapi.options.Configurable;
 import com.intellij.openapi.options.ConfigurationException;
 import com.intellij.openapi.fileChooser.FileChooserDescriptorFactory;
 import com.intellij.openapi.ui.TextFieldWithBrowseButton;
+import com.intellij.ui.components.BrowserLink;
 import dev.codexcommit.core.CodexExecutableLocator;
 import dev.codexcommit.core.CodexRunner;
 import org.jetbrains.annotations.Nls;
@@ -46,6 +47,12 @@ public final class CodexCommitConfigurable implements Configurable {
                 + "Check your selected changes for private data and secrets before you use the button.<br>"
                 + "Use a personal account without organization policy. Edit the draft in the commit message field.<br>"
                 + "The IDE's Git setting must also identify an absolute path to native Git.</html>"), BorderLayout.CENTER);
+        BrowserLink setupGuide = new BrowserLink("Open setup guide",
+                "https://github.com/nvxraM/CodexCommit/blob/main/plugin/docs/USAGE.md#requirements");
+        setupGuide.setToolTipText("Open the supported CLI versions and setup steps in your browser.");
+        JPanel help = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        help.add(setupGuide);
+        panel.add(help, BorderLayout.SOUTH);
         return panel;
     }
 

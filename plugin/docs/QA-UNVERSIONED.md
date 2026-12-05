@@ -1,9 +1,10 @@
 # Selected unversioned file QA
 
-The 28 November 2026 baseline and five numbered rounds are recorded in
-[VERIFICATION.md](VERIFICATION.md#1117---automatic-discovery-control---28-november-2026).
-They passed 16/16 baseline and 56/56 additional IDE-API scenario groups.
-The current run includes the Settings discovery control and pending tracked/ignored checks.
+The 5 December 2026 baseline and five numbered rounds are recorded in
+[VERIFICATION.md](VERIFICATION.md#1118---setup-help-in-settings---5-december-2026).
+The current-SDK candidate passed 17/17 baseline and 61/61 additional IDE-API groups.
+The final minimum-SDK API regression passed 17/17 groups. Each current run also checks
+the setup-guide link across repeated Settings UI lifecycles.
 The results below are the historical 23 October run, not the current denominators.
 
 ## Candidate status — 23 October 2026

@@ -1,5 +1,127 @@
 # Verification record
 
+## 1.1.18 - setup help in Settings - 5 December 2026
+
+The source baseline was `a249b140474024f24439052ff89984c20f155f8c`.
+Remote main was the only branch, with no open PRs or active Actions runs.
+The saved checkout was clean and behind main. A separate maintenance branch
+started at current main. No IDE or Gradle process was active at preflight.
+Other saved coding-task activity was not exposed by the available tools.
+Main was unprotected and the repository had no rulesets; protection was not changed.
+The baseline exact-commit CI `46092963145` and release run `46093588884` succeeded.
+GitHub's latest release was 1.1.17. The authenticated Marketplace list showed
+1.1.17, receipt `1229558`, approved, listed and visible, with no newer update.
+Version 1.1.18 had no existing tag, release or Marketplace entry at preflight.
+
+The official stable feeds listed PyCharm **2026.3.0.2**, build **PY-263.7307.351**
+(24 November), and Codex **0.174.0** (4 December).
+Sources: [JetBrains release API](https://data.services.jetbrains.com/products/releases?code=PCP&latest=true&type=release)
+and [Codex release](https://github.com/openai/codex/releases/tag/rust-v0.174.0).
+The downloaded current SDK matched the official SHA-256:
+`83f64231ac3032a4526a810aead197e87976e09558471bf9c940a1b8a6bab4bc`.
+The release SDK, PyCharm 2026.2.4, also matched its official SHA-256:
+`87d39ae1125f7298e8f8c4b96aac836043eb15053f8dc5d7c52356eaab5762a8`.
+The supported range remains `262.10968.92` through `263.*`.
+Current Codex 0.174.0 remains blocked pending a native policy audit.
+Regression assertions also retain refusal of 0.173.0 and 0.172.0.
+No current-stable Codex execution support is claimed.
+
+### One addition and defect findings
+
+Settings now has **Open setup guide**, a standard IDE BrowserLink to the public
+user guide's requirements section. This gives users a direct path to supported
+CLI versions and setup steps when a newer CLI is blocked. The public page and
+requirements anchor were fetched successfully. The link has a descriptive tooltip
+and accessible name. It opens only on user activation; no source content is attached.
+Repeated UI creation/disposal checks verify the destination, enabled state,
+accessible name and unchanged saved executable setting. Native activation remains untested.
+No in-scope plugin defect was confirmed in the baseline or five additional rounds.
+No other product addition was implemented.
+
+### Baseline and five numbered additional rounds
+
+The pre-change Gradle baseline passed **186/186 groups** on the saved minimum SDK:
+34 core, 50 IDE boundary, 40 source archive and 62 release guard, with zero skips.
+Its isolated PyCharm 2026.2.3 API baseline passed **16/16 groups**.
+After the addition, the full suite passed **186/186** on both the minimum SDK
+and the checksum-verified current SDK. The current candidate API baseline passed
+**17/17 groups**, including the new setup link lifecycle group.
+
+Each following round used actual PyCharm 2026.3.0.2 APIs in a fresh isolated
+config/system/plugin/log/home profile and a disposable synthetic Git repository.
+Commit selections were proxies; message fields were actual IDE Documents.
+Provider responses were deterministic account-free substitutes, not live model responses.
+
+| Pass | Focus | Passed / completed | Failed |
+| --- | --- | ---: | ---: |
+| Candidate API baseline | Settings, tracked add/delete/rename, mixed selection, response validation, typed message, local commit/push | 17/17 | 0 |
+| Round 1 | Spaces, Unicode, UTF-8 BOM and UTF-16LE/BE BOM | 10/10 | 0 |
+| Round 2 | Path/symlink boundaries, missing/duplicate/ignored/sensitive/large files, pending tracked/ignored status, index preservation | 15/15 | 0 |
+| Round 3 | Discovery fault/cancellation and request cancellation/timeout/protocol error | 10/10 | 0 |
+| Round 4 | Reentrant starts, selection freshness during discovery and in-flight disposal/cancellation | 11/11 | 0 |
+| Round 5 | Ten repeated disk-freshness checks and shared regressions | 15/15 | 0 |
+
+The five additional rounds passed **61/61 groups**. All six current-SDK API
+processes closed their disposable projects and exited successfully. Shared regressions
+check selected unversioned additions, unchanged index, selection freshness, binary
+refusal, empty `.gitkeep`, and three setup-link UI creation/disposal cycles.
+The core/boundary suites separately cover partial selection, malformed encoding,
+file-count/patch limits, secret contents, missing tools/configuration, malformed/empty
+responses and real subprocess timeout, cancellation, descendant termination and cleanup.
+The commit/push scenario used only a disposable local bare remote.
+No private project content was sent to a provider.
+
+The native Linux Codex **0.160.1** loopback audit passed **1/1 audit group** with fake
+authentication, exact selected prompt, hostile synthetic patch, `tools=[]`, unrelated
+canary exclusion and no prompt/draft/test-key persistence. It made no external model
+request. This does not audit 0.174.0, test authenticated access, or prove model resistance
+to prompt injection. **Zero authenticated live-provider groups were attempted.**
+
+### Final gates and remaining limits
+
+After all five rounds, a forced final Gradle regression on the checksum-verified
+PyCharm 2026.2.4 release SDK passed **186/186 groups**, zero skips. Build, structure,
+configuration and release archive guards completed. A further minimum-SDK isolated
+API regression passed **17/17 groups** after those rounds.
+Official Plugin Verifier **1.411** reported **Compatible** for the final production ZIP
+on **PY-262.10968.92**, **PY-262.11879.98** and **PY-263.7307.351**.
+These final verifier checks used offline mode and downloaded no dependencies.
+The local final candidate SHA-256 was:
+`fd3da58987e1d8e021d7f3f1bba9d83b4bc19395211814539df365d2db814bf4`.
+The GitHub workflow rebuilds the exact commit, so its asset digest is checked separately.
+The 75-file source allowlist passed. Gitleaks 8.30.1 found no leaks in the source tree
+and extracted textual JAR resources. ReleaseAudit checked the binary archive boundary.
+These checks do not prove that every secret is absent.
+Exact-commit hosted CI, release asset download/checksum verification and Marketplace
+submission are checked and reported separately from this source verification record.
+Marketplace receipt is not approval or native UI acceptance.
+
+The fresh native Linux PyCharm launch reached the JetBrains user-agreement screen.
+The terms were left unaccepted. A screenshot is retained in the external QA workspace.
+Only disposable IDE/display processes were stopped. **Zero native workflow groups
+completed.** Native Settings link activation, external browser launch, file picker,
+Commit toolbar, asynchronous click concurrency, project-close timing, dynamic
+unload/reload, theme/scaling/accessibility and authenticated model generation remain
+untested. Native Windows/macOS execution was not run. macOS Codex execution remains blocked.
+The headless reentrant and disposal checks do not establish native thread interleavings.
+
+The first API launch omitted the starter command ID and failed before scenarios ran.
+The disposable extension registration was corrected; the baseline and following rounds
+then passed. The first current-SDK Gradle attempt used offline mode and lacked its
+compiler instrumentation dependency; online resolution completed the build.
+Verifier usage probes with unsupported/missing arguments did not perform verifications.
+These setup attempts are excluded from completed scenario denominators.
+IDE logs retain bundled class-loading, ML model and external-service diagnostics;
+these were not resolved or declared harmless. The candidate baseline also logged a
+font-cache warning; following harness profiles explicitly isolated XDG cache paths.
+Verifier SDK-layout warnings about missing optional classpath entries remain.
+The bounded upper-build warning remains. The current-SDK compile check warns that
+its target is newer than the minimum; release compilation uses PyCharm 2026.2.4.
+Gradle plugin 2.20.1 was advertised; this run retains 2.19.0.
+Raw logs, launch scripts, reports and synthetic fixtures remain outside the repository.
+The installed plugin, active profiles, real projects, settings and credentials were preserved.
+No universal reliability or full-platform acceptance claim follows from these finite checks.
+
 ## 1.1.17 - automatic discovery control - 28 November 2026
 
 The source baseline was `966d9fd3f52f5fd95042d25fe2f67b074863a2e3`.
