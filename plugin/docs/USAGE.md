@@ -148,8 +148,8 @@ It does not install the local plugin or sign in to your local Codex CLI.
 After the update, check the Codex path in **Settings > Tools > CodexCommit**.
 Version 1.1.2 introduced a new settings file. Set a custom executable path again if you update from an older version.
 
-Download the [version 1.1.11 ZIP](https://github.com/nvxraM/CodexCommit/releases/download/v1.1.11/CodexCommit-1.1.11.zip).
-Use the [SHA-256 value from the same release](https://github.com/nvxraM/CodexCommit/releases/download/v1.1.11/SHA256SUMS).
+Download the plugin ZIP from the [latest GitHub release](https://github.com/nvxraM/CodexCommit/releases/latest).
+Verify the ZIP with the `SHA256SUMS` file from that same release.
 You can also build the ZIP from the source code.
 
 1. Obtain the plugin ZIP.
