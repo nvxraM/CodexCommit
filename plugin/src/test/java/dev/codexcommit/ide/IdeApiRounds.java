@@ -38,6 +38,32 @@ public final class IdeApiRounds implements ApplicationStarter {
   int round=Integer.getInteger("codexcommit.qa.round",1);root=Path.of(System.getProperty("codexcommit.qa.root")).toRealPath();for(String key:List.of("idea.config.path","idea.system.path","idea.plugins.path","idea.log.path","user.home")){require(Path.of(System.getProperty(key)).toAbsolutePath().normalize().startsWith(root),"QA requires isolated directories under its root");}require(Path.of(System.getProperty("codexcommit.qa.git")).isAbsolute(),"QA requires an absolute native Git path");report=root.resolve("result-round-"+round+".txt");Files.writeString(report,"");fixture=Files.createDirectory(root.resolve("round-"+round+"-"+System.currentTimeMillis()));git("init","--quiet","--template=");Files.writeString(fixture.resolve("baseline.py"),"print('baseline')\n");git("add",".");git("-c","user.name=Synthetic QA","-c","user.email=qa@example.invalid","commit","--quiet","-m","Create synthetic baseline");Files.writeString(fixture.resolve("source.py"),"print('selected')\n");project=com.intellij.openapi.project.ex.ProjectManagerEx.getInstanceEx().openProject(fixture,com.intellij.ide.impl.OpenProjectTask.build());edt(()->{GitVcsApplicationSettings.getInstance().setPathToGit(System.getProperty("codexcommit.qa.git"));LocalFileSystem.getInstance().refreshAndFindFileByNioFile(fixture);ProjectLevelVcsManager.getInstance(project).setDirectoryMappings(List.of(new VcsDirectoryMapping(fixture.toString(),"Git")));});
   boolean mapped=false;for(int attempt=0;attempt<100;attempt++){boolean[] ready={false};edt(()->{var vcs=ProjectLevelVcsManager.getInstance(project).getVcsRootObjectFor(file("source.py"));ready[0]=vcs!=null&&vcs.getVcs()!=null&&"Git".equals(vcs.getVcs().getName());});if(ready[0]){mapped=true;break;}Thread.sleep(100);}require(mapped,"QA setup: synthetic Git mapping did not become ready");
   record("ROUND "+round+" actual PyCharm API; synthetic backend; no native GUI input");
+  test("invalid executable Apply preserves saved settings and Reset restores the field",()->{
+   Path wrapper=root.resolve("unsupported-wrapper.sh");
+   Files.writeString(wrapper,"#!/bin/sh\nexit 0\n");wrapper.toFile().setExecutable(true,true);
+   edt(()->{
+    String saved=CodexCommitSettings.getInstance().getExecutable();
+    var settings=new CodexCommitConfigurable();
+    try{
+     String stored=root.resolve("saved-native/codex").toString();
+     CodexCommitSettings.getInstance().setExecutable(stored);
+     var panel=(javax.swing.JPanel)settings.createComponent();
+     var row=(javax.swing.JPanel)((java.awt.BorderLayout)panel.getLayout()).getLayoutComponent(java.awt.BorderLayout.NORTH);
+     var picker=(com.intellij.openapi.ui.TextFieldWithBrowseButton)((java.awt.BorderLayout)row.getLayout()).getLayoutComponent(java.awt.BorderLayout.CENTER);
+     for(String invalid:List.of("relative/codex",root.resolve("missing-native/codex").toString(),wrapper.toString())){
+      picker.setText(invalid);require(settings.isModified(),"Invalid pending path was not detected");
+      boolean rejected=false;
+      try{settings.apply();}catch(com.intellij.openapi.options.ConfigurationException expected){
+       rejected=true;require(expected.getMessage()!=null&&!expected.getMessage().isBlank(),"Missing validation message");
+      }
+      require(rejected,"Invalid executable setting accepted");
+      require(CodexCommitSettings.getInstance().getExecutable().equals(stored),"Failed Apply replaced saved setting");
+      require(picker.getText().equals(invalid)&&settings.isModified(),"Failed Apply discarded pending input");
+      settings.reset();require(picker.getText().equals(stored)&&!settings.isModified(),"Reset did not restore saved setting");
+     }
+    }finally{settings.disposeUIResources();CodexCommitSettings.getInstance().setExecutable(saved);}
+   });
+  });
   test("setup guide link preserves settings across repeated UI lifecycles",()->{edt(()->{
    String saved=CodexCommitSettings.getInstance().getExecutable();
    var settings=new CodexCommitConfigurable();

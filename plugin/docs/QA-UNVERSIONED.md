@@ -1,10 +1,11 @@
 # Selected unversioned file QA
 
-The 5 December 2026 baseline and five numbered rounds are recorded in
-[VERIFICATION.md](VERIFICATION.md#1118---setup-help-in-settings---5-december-2026).
-The current-SDK candidate passed 17/17 baseline and 61/61 additional IDE-API groups.
-The final minimum-SDK API regression passed 17/17 groups. Each current run also checks
-the setup-guide link across repeated Settings UI lifecycles.
+The 12 December 2026 baseline and five numbered rounds are recorded in
+[VERIFICATION.md](VERIFICATION.md#maintenance---settings-validation-regression---12-december-2026).
+The current-SDK candidate passed 18/18 baseline and 66/66 additional IDE-API groups.
+Each current round checks invalid executable Apply/Reset behavior and the setup-guide
+link across repeated Settings UI lifecycles. The pre-change minimum-SDK API baseline
+passed 17/17 groups.
 The results below are the historical 23 October run, not the current denominators.
 
 ## Candidate status — 23 October 2026

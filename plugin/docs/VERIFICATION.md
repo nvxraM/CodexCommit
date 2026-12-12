@@ -1,5 +1,103 @@
 # Verification record
 
+## Maintenance - Settings validation regression - 12 December 2026
+
+The source baseline was `a40ff5aa05b6e5af98079196b5dd4a9f6258c602` on remote main. The clean saved checkout was
+fast-forwarded before a separate maintenance branch was created. Main was the only
+remote branch. GitHub reported no open PRs or active Actions runs. Its latest
+release was v1.1.18; baseline CI `47462915956` succeeded. The available tools did
+not expose saved coding-task discovery or creation, so activity in other coding
+tasks could not be checked. This run used the selected retained Cloud workspace.
+
+The official stable feeds listed PyCharm **2026.3.1**, **PY-263.8311.194**
+(7 December), and Codex **0.177.3** (11 December).
+Sources: [JetBrains release API](https://data.services.jetbrains.com/products/releases?code=PCP&latest=true&type=release)
+and [Codex release](https://github.com/openai/codex/releases/tag/rust-v0.177.3).
+The current SDK download matched its official SHA-256:
+`7f752e01cb46f2d62849379ba297b59254defd13ed092ba038e30696c10a6fc4`.
+The supported IDE range remains `262.10968.92` through `263.*`.
+A direct policy probe confirmed refusal of Codex 0.177.3 for Linux, Windows and
+macOS. No native policy audit of that version or execution support is claimed.
+
+### One addition and workflow QA
+
+The maintained IDE-API harness now tests invalid executable settings through the
+actual Settings component, Apply and Reset methods. Relative paths, missing native
+executables and a synthetic shell wrapper must be refused with a validation message.
+Each failed Apply must retain the saved setting and pending input; Reset must restore
+the saved path. The test restores the original setting and disposes its UI resources.
+This guards configuration recovery without executing the wrapper. No plugin defect
+was confirmed. Production code, version and CLI allowlist are unchanged.
+
+The pre-change minimum-SDK Gradle suite passed **186/186 groups**: 34 core,
+50 IDE boundary, 40 source archive and 62 release guard; zero skips.
+Its actual PyCharm API baseline passed **17/17 groups**.
+The candidate then used actual PyCharm 2026.3.1 APIs, separate config/system/plugin/
+log/home/XDG directories and disposable synthetic Git repositories in every process.
+Selections were proxies, message fields were actual IDE Documents, and provider
+responses were deterministic substitutes. No private project content was used.
+
+| Pass | Focus | Passed / completed | Failed |
+| --- | --- | ---: | ---: |
+| Candidate baseline | Settings validation, tracked add/delete/rename, mixed selection, typed message, responses, local commit/push | 18/18 | 0 |
+| Round 1 | Spaces, Unicode, UTF-8 BOM and UTF-16LE/BE BOM | 11/11 | 0 |
+| Round 2 | Path/symlink boundaries, ignored/sensitive/large files, pending tracked/ignored status, index preservation | 16/16 | 0 |
+| Round 3 | Discovery and request faults, cancellation, timeout and protocol errors | 11/11 | 0 |
+| Round 4 | Reentrant starts, selection freshness and in-flight disposal | 12/12 | 0 |
+| Round 5 | Repeated disk freshness and shared regressions | 16/16 | 0 |
+
+The five additional rounds passed **66/66 groups**. All six candidate processes
+closed their projects and exited successfully. Each round includes the new Settings
+validation group and prior shared regressions. The local commit/push used a disposable
+bare remote. Core/boundary checks separately cover partial selections, malformed
+encoding, selection/patch limits, missing tools/configuration, content boundaries and
+real subprocess timeout/cancellation/descendant cleanup.
+
+After the five rounds, the forced final minimum-SDK Gradle suite passed
+**186/186 groups**, zero skips; build, archive audit, structure and configuration
+checks completed. The current-SDK Gradle check/build also passed **186/186**.
+Official Plugin Verifier **1.411** reported **Compatible** for the final production
+ZIP on **PY-262.10968.92** and **PY-263.8311.194**: **2/2** offline targets.
+The ordinary JUnit task is disabled and is not counted as a passed test.
+The current-SDK build warns that its target is newer than the minimum; the final
+build uses the minimum SDK. Gitleaks 8.30.1 found no leaks in the reviewed tree.
+This scan does not prove that every secret is absent.
+
+### Security review, publication status and limits
+
+The native Linux Codex 0.160.1 loopback security audit passed **1/1 group** using
+fake authentication and synthetic content. It checked the selected prompt, empty
+tools, unrelated canary exclusion and absence of prompt/draft/test-key persistence.
+It made no external model request. This is separate from Settings workflow QA;
+it does not test model resistance to prompt injection or current-stable CLI policy.
+**Zero authenticated live-provider groups were attempted.**
+
+Marketplace receipt **1232593** is now approved, listed and visible as **1.1.18**.
+No newer Marketplace version was present. The existing GitHub release ZIP matched
+its uploaded SHA256SUMS:
+`3ffec1ba6e35ca4c641a7b711b4d599313ae1769154d9ecc7f74f4e26d9fe0fb`.
+The Marketplace ZIP has different archive bytes, but its inner JAR entries have
+identical names and contents to the GitHub release. No duplicate update was uploaded.
+This test/documentation-only maintenance does not warrant a new binary release.
+
+Native desktop-control tools were unavailable in this chat. **Zero native workflow
+groups completed**; the previous fresh-profile agreement screen remains an unverified
+acceptance boundary. Native click-through Settings/Commit flows, asynchronous click
+concurrency, project-close timing, dynamic unload/reload, theme/scaling/accessibility,
+Windows/macOS UI operation and authenticated generation remain untested. Headless
+API reentrancy and disposal do not prove native thread interleavings.
+
+The IDE logs retain bundled class-loading, asynchronous cache/model-loading,
+Git-repository synchronization and incompatible bundled-index warnings. They were
+not resolved or declared harmless. Verifier SDK-layout warnings and the bounded
+upper-build configuration warning remain. The build plugin advertises 2.20.1;
+this run retains 2.19.0. One verifier attempt used an unwritable default home and
+performed no verification; the corrected run used an isolated writable home.
+One obsolete verifier download URL returned 404. Two standalone policy-probe setup
+attempts failed before the corrected probe ran. These are setup failures, excluded
+from all passed scenario denominators. Raw logs and fixtures remain outside the
+repository. No universal reliability or full compatibility claim follows.
+
 ## 1.1.18 - setup help in Settings - 5 December 2026
 
 The source baseline was `a249b140474024f24439052ff89984c20f155f8c`.
