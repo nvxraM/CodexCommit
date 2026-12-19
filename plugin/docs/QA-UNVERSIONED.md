@@ -1,8 +1,13 @@
 # Selected unversioned file QA
 
+The current 19 December 2026 maintenance pass is recorded in
+[VERIFICATION.md](VERIFICATION.md#maintenance---valid-executable-settings-regression---19-december-2026).
+Its candidate baseline passed 19/19 IDE-API groups. The five additional rounds
+passed 71/71 groups. Native GUI and authenticated live-provider checks remain untested.
+
 The 12 December 2026 baseline and five numbered rounds are recorded in
 [VERIFICATION.md](VERIFICATION.md#maintenance---settings-validation-regression---12-december-2026).
-The current-SDK candidate passed 18/18 baseline and 66/66 additional IDE-API groups.
+That current-SDK candidate passed 18/18 baseline and 66/66 additional IDE-API groups.
 Each current round checks invalid executable Apply/Reset behavior and the setup-guide
 link across repeated Settings UI lifecycles. The pre-change minimum-SDK API baseline
 passed 17/17 groups.

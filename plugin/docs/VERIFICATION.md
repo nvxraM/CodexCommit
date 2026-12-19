@@ -1,5 +1,133 @@
 # Verification record
 
+## Maintenance - valid executable Settings regression - 19 December 2026
+
+Remote main was `79100c3cb397004bad30ebe7dd90d44c0a5968f5`. The retained checkout
+was clean but older, so this run used a separate worktree at current main. GitHub
+reported one branch, no open PRs and no active Actions runs. Baseline exact-commit
+CI `48910720247` succeeded. Saved coding-task discovery and creation were not
+exposed by the available tools. Other coding-task activity could not be checked.
+The run used the selected retained Cloud instance; it did not establish the
+availability of the older saved environment configuration named in the request.
+
+Official stable feeds listed PyCharm **2026.3.2**, **PY-263.9005.85**
+(17 December), and Codex **0.179.0** (17 December).
+Sources: [JetBrains release API](https://data.services.jetbrains.com/products/releases?code=PCP&latest=true&type=release)
+and [Codex release](https://github.com/openai/codex/releases/tag/rust-v0.179.0).
+The current SDK matched its official SHA-256:
+`966ab369e6426ec9e25c05586b3e85e306ee0281bf9e3b842fecd1a261594ffb`.
+The 2026.2.4 build SDK also matched its official SHA-256:
+`87d39ae1125f7298e8f8c4b96aac836043eb15053f8dc5d7c52356eaab5762a8`.
+The declared IDE range remains `262.10968.92` through `263.*`.
+A direct policy probe passed **3/3 checks** confirming that Codex 0.179.0 is
+refused on Linux, Windows and macOS. Current-stable Codex execution remains
+unsupported. No native policy audit of 0.179.0 or new CLI support is claimed.
+
+### One addition and workflow QA
+
+The maintained IDE-API harness now tests a valid executable path through the
+actual Settings component, Apply, Reset, disposal and UI recreation. The path
+contains spaces and Unicode. Apply must trim surrounding whitespace, retain the
+path and clear the modified state. Reset and a recreated UI must display that
+same saved setting. A copied native JDK launcher supplies the file-format fixture;
+it is never executed. This complements the invalid-path regressions and guards
+against rejecting or losing a valid user preference. It does not test Codex
+execution, a native file-picker click, or persistence across an IDE restart.
+The test restores the original setting and disposes the UI. No in-scope plugin
+defect was confirmed. Production code, version and CLI allowlist are unchanged.
+
+The pre-change Gradle suite passed **186/186 groups**: 34 core, 50 IDE boundary,
+40 source archive and 62 release guard; zero optional skips. Its valid actual
+PyCharm 2026.3.2 API baseline passed **18/18 groups**.
+The candidate full Gradle check/build on the current SDK also passed **186/186**.
+Each candidate API process used separate config/system/plugin/log/home/XDG
+directories and a disposable synthetic Git repository. Selections were proxies,
+message fields were actual IDE Documents, and provider responses were deterministic
+substitutes. No private project content was used.
+
+| Pass | Focus | Passed / completed | Failed |
+| --- | --- | ---: | ---: |
+| Candidate baseline | Valid/invalid Settings paths, tracked add/delete/rename, mixed selection, typed message, responses, local commit/push | 19/19 | 0 |
+| Round 1 | Spaces, Unicode, UTF-8 BOM and UTF-16LE/BE BOM | 12/12 | 0 |
+| Round 2 | Path/symlink boundaries, ignored/sensitive/large files, pending tracked/ignored status and index preservation | 17/17 | 0 |
+| Round 3 | Discovery and request faults, cancellation, synthetic timeout and protocol errors | 12/12 | 0 |
+| Round 4 | Reentrant starts, selection freshness and in-flight disposal | 13/13 | 0 |
+| Round 5 | Repeated disk freshness and shared regressions | 17/17 | 0 |
+
+The five additional rounds passed **71/71 groups**; the candidate total was
+**90/90**. All six processes closed their projects and exited successfully. Every
+round includes the new valid-path regression and existing shared regressions.
+The commit/push test used only a disposable local bare remote. Core/boundary
+checks separately cover partial selections, malformed encoding, selection/patch
+limits, missing Git/CLI/model setup and real subprocess timeout, cancellation and
+cleanup. These finite scenario groups contain multiple assertions; they are not
+independent user sessions or a measurement of a user-wide failure rate.
+
+### Final gates and existing distribution
+
+After all five additional rounds, a forced full Gradle suite on the 2026.2.4 SDK
+passed **186/186 groups**, zero optional skips. Build, archive audit, structure and
+configuration checks completed. The ordinary JUnit task is disabled and is not
+counted as passed. Official Plugin Verifier **1.411** reported **Compatible** for
+the final production ZIP on **PY-262.10968.92**, **PY-262.11879.98** and
+**PY-263.9005.85**: **3/3** offline targets. The downloaded, published 1.1.18 ZIP
+also passed a separate current-stable verification: **1/1** target. Binary/API
+compatibility does not establish native UI or account behavior.
+The 75-file source allowlist passed. Gitleaks 8.30.1 found no leaks in the
+reviewed working tree. This scan does not prove that every secret is absent.
+
+The native Linux Codex 0.160.1 loopback audit passed **1/1 group** with fake
+authentication and synthetic content. It checked model discovery, exact selected
+prompt, empty tools, unrelated canary exclusion and absence of prompt/draft/test-key
+persistence. It made no external model request and does not test model resistance
+to prompt injection. **Zero authenticated live-provider groups were attempted.**
+
+Marketplace plugin **35249**, update **1232593**, remains **1.1.18**, approved,
+listed and visible. The version list contained no newer version; listing metadata
+reported no unapproved update. The configured token binding was ready and was
+used for the read requests. The read responses do not establish upload permission;
+listing metadata reported `isModificationAllowed=false`. No upload was attempted.
+Detailed Marketplace server verification reports were not available in the returned
+update metadata. Marketplace approval is separate from local verification.
+
+GitHub's existing v1.1.18 ZIP matched its uploaded SHA256SUMS:
+`3ffec1ba6e35ca4c641a7b711b4d599313ae1769154d9ecc7f74f4e26d9fe0fb`.
+Its inner JAR has the same names and contents as the Marketplace ZIP. The rebuilt
+production JAR differs from that published JAR only in `META-INF/MANIFEST.MF`.
+This test/documentation-only change does not warrant a new binary release or a
+duplicate Marketplace upload. Existing immutable assets and tags were preserved.
+Remote commit and exact-commit CI results are checked separately after the push.
+
+### Gaps, warnings and invalid setup trials
+
+This chat had no desktop-control tool. **Zero native workflow groups completed.**
+The earlier fresh-profile agreement boundary remains unverified. Native Settings
+and Commit click-through, asynchronous click concurrency, project-close timing,
+dynamic unload/reload, theme/scaling/accessibility, Windows/macOS UI operation,
+authenticated generation and current-stable CLI policy remain untested. Headless
+reentrancy and disposal do not prove native background-thread interleavings.
+No installed plugin, active user IDE, research project or credential was changed.
+
+IDE logs retain a bundled ProjectStoreFactory override warning, JCEF headless
+notice, Git-repository synchronization warnings, asynchronous cache/model-loading
+warnings and incompatible bundled shared-index warnings. They remain unresolved
+and are not declared harmless. Verifier SDK-layout warnings and the bounded upper
+build warning remain. The current-SDK build additionally warns about its target
+being newer than the declared minimum; the final build uses the minimum-range SDK.
+Gradle plugin 2.20.1 was advertised; this run retains 2.19.0. The maintained harness
+uses deprecated IDE APIs; no new production API change was made.
+
+An initial harness path was absent, and the shell build helper had no bundled JDK
+at that cached path. Two subsequent harness launches used unit-test mode, which
+excluded required bundled VCS/Git plugins and produced no scenario report. The
+corrected launch omitted unit-test mode and passed the pre-change baseline and
+all six candidate passes. A current-SDK offline Gradle attempt lacked its compiler
+instrumentation dependency; the network-enabled retry passed. One verifier metadata
+URL returned 404, and an unsupported help command performed no verification. The
+corrected official release download and verifier commands succeeded. These setup
+failures are excluded from scenario denominators. Raw logs remain outside the
+repository. No full compatibility or universal reliability claim follows.
+
 ## Maintenance - Settings validation regression - 12 December 2026
 
 The source baseline was `a40ff5aa05b6e5af98079196b5dd4a9f6258c602` on remote main. The clean saved checkout was

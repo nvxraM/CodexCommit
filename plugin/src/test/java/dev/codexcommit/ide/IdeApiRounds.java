@@ -38,6 +38,35 @@ public final class IdeApiRounds implements ApplicationStarter {
   int round=Integer.getInteger("codexcommit.qa.round",1);root=Path.of(System.getProperty("codexcommit.qa.root")).toRealPath();for(String key:List.of("idea.config.path","idea.system.path","idea.plugins.path","idea.log.path","user.home")){require(Path.of(System.getProperty(key)).toAbsolutePath().normalize().startsWith(root),"QA requires isolated directories under its root");}require(Path.of(System.getProperty("codexcommit.qa.git")).isAbsolute(),"QA requires an absolute native Git path");report=root.resolve("result-round-"+round+".txt");Files.writeString(report,"");fixture=Files.createDirectory(root.resolve("round-"+round+"-"+System.currentTimeMillis()));git("init","--quiet","--template=");Files.writeString(fixture.resolve("baseline.py"),"print('baseline')\n");git("add",".");git("-c","user.name=Synthetic QA","-c","user.email=qa@example.invalid","commit","--quiet","-m","Create synthetic baseline");Files.writeString(fixture.resolve("source.py"),"print('selected')\n");project=com.intellij.openapi.project.ex.ProjectManagerEx.getInstanceEx().openProject(fixture,com.intellij.ide.impl.OpenProjectTask.build());edt(()->{GitVcsApplicationSettings.getInstance().setPathToGit(System.getProperty("codexcommit.qa.git"));LocalFileSystem.getInstance().refreshAndFindFileByNioFile(fixture);ProjectLevelVcsManager.getInstance(project).setDirectoryMappings(List.of(new VcsDirectoryMapping(fixture.toString(),"Git")));});
   boolean mapped=false;for(int attempt=0;attempt<100;attempt++){boolean[] ready={false};edt(()->{var vcs=ProjectLevelVcsManager.getInstance(project).getVcsRootObjectFor(file("source.py"));ready[0]=vcs!=null&&vcs.getVcs()!=null&&"Git".equals(vcs.getVcs().getName());});if(ready[0]){mapped=true;break;}Thread.sleep(100);}require(mapped,"QA setup: synthetic Git mapping did not become ready");
   record("ROUND "+round+" actual PyCharm API; synthetic backend; no native GUI input");
+  test("valid executable Apply normalizes Unicode paths and survives UI recreation",()->{
+   boolean windows=System.getProperty("os.name").startsWith("Windows");
+   Path nativeFile=root.resolve("native path-\u03bb").resolve(windows?"codex.exe":"codex");
+   Files.createDirectories(nativeFile.getParent());
+   // Copy a real native launcher, but never execute it. This checks Settings, not Codex policy.
+   Files.copy(Path.of(System.getProperty("java.home"),"bin",windows?"java.exe":"java"),nativeFile);
+   require(nativeFile.toFile().setExecutable(true,true)||Files.isExecutable(nativeFile),"QA native fixture is not executable");
+   edt(()->{
+    String saved=CodexCommitSettings.getInstance().getExecutable();
+    var settings=new CodexCommitConfigurable();
+    try{
+     CodexCommitSettings.getInstance().setExecutable("");
+     var panel=(javax.swing.JPanel)settings.createComponent();
+     var row=(javax.swing.JPanel)((java.awt.BorderLayout)panel.getLayout()).getLayoutComponent(java.awt.BorderLayout.NORTH);
+     var picker=(com.intellij.openapi.ui.TextFieldWithBrowseButton)((java.awt.BorderLayout)row.getLayout()).getLayoutComponent(java.awt.BorderLayout.CENTER);
+     picker.setText(" \t"+nativeFile+"\t ");
+     require(settings.isModified(),"Valid pending path was not detected");
+     try{settings.apply();}catch(com.intellij.openapi.options.ConfigurationException e){throw new AssertionError("Valid native path refused",e);}
+     require(CodexCommitSettings.getInstance().getExecutable().equals(nativeFile.toString()),"Apply did not normalize the saved path");
+     require(!settings.isModified(),"Applied path is still modified");
+     settings.reset();require(picker.getText().equals(nativeFile.toString()),"Reset did not show the normalized path");
+     settings.disposeUIResources();
+     panel=(javax.swing.JPanel)settings.createComponent();
+     row=(javax.swing.JPanel)((java.awt.BorderLayout)panel.getLayout()).getLayoutComponent(java.awt.BorderLayout.NORTH);
+     picker=(com.intellij.openapi.ui.TextFieldWithBrowseButton)((java.awt.BorderLayout)row.getLayout()).getLayoutComponent(java.awt.BorderLayout.CENTER);
+     require(picker.getText().equals(nativeFile.toString())&&!settings.isModified(),"Recreated UI lost the saved path");
+    }finally{settings.disposeUIResources();CodexCommitSettings.getInstance().setExecutable(saved);}
+   });
+  });
   test("invalid executable Apply preserves saved settings and Reset restores the field",()->{
    Path wrapper=root.resolve("unsupported-wrapper.sh");
    Files.writeString(wrapper,"#!/bin/sh\nexit 0\n");wrapper.toFile().setExecutable(true,true);
