@@ -1,5 +1,102 @@
 # Verification record
 
+## Maintenance - restored commit messages - 26 December 2026
+
+The clean saved checkout was behind GitHub main. A fast-forward brought it to
+`ece6aad62357367771391598b2d1369a70260405`. Only main was visible. No open PR
+or active Actions run was visible. The selected Cloud instance had the project
+and its cache. Its source configuration ID differed from the legacy ID in the
+request. No separate coding-task inventory was available.
+
+[JetBrains](https://data.services.jetbrains.com/products/releases?code=PY&latest=true&type=release)
+listed PyCharm 2026.3.2 (PY-263.9005.85). The current and 2026.2.4 Linux SDKs
+matched their published SHA-256 checksums. The declared range remains
+`262.10968.92` through `263.*`. The stable [Codex 0.180.0 release](https://github.com/openai/codex/releases/tag/rust-v0.180.0)
+is outside the audited CLI list. Direct policy probes confirmed rejection for
+Linux, Windows and macOS (3/3). These were string checks. No native 0.180.0
+audit was performed. The Linux 0.160.1 native CLI passed the loopback audit
+(1/1) with fake authentication and synthetic data. No live account was used.
+
+### Message freshness and workflow QA
+
+An edit can leave the same text in the Commit window at a new document revision.
+Two new groups in `IdeApiRounds` edit and restore the text through IDE write
+actions. During model discovery the edit must stop the generation request.
+During generation it must prevent the returned draft from overwriting the
+restored message. Each test also requires one successful fresh retry. This
+exercises the project service with an actual PyCharm Document, proxy selection
+and deterministic backend. It does not simulate the native Undo command.
+
+The pre-change API baseline passed 19/19 groups. The pre-change and candidate
+current-SDK Gradle checks each passed 186/186 groups. Each API pass used a
+separate PyCharm profile and synthetic Git project. The baseline committed and
+pushed only to its own disposable local bare remote. The two new tests ran in
+every candidate pass. The counts below are scenario groups, not user sessions.
+
+| Pass | Focus | Passed / total | Failed |
+| --- | --- | ---: | ---: |
+| Baseline | Settings, tracked and mixed files, responses, typed edits, local push | 21/21 | 0 |
+| 1 | Spaces, Unicode, UTF-8 and UTF-16 BOMs | 14/14 | 0 |
+| 2 | Boundaries, ignored and sensitive paths, symlinks, size, index and tracking changes | 19/19 | 0 |
+| 3 | Discovery, cancellation, synthetic timeout and protocol faults | 14/14 | 0 |
+| 4 | Reentrant starts, stale selection and in-flight disposal | 15/15 | 0 |
+| 5 | Repeated disk freshness and shared regressions | 19/19 | 0 |
+
+The five additional rounds passed 81/81 groups. All six candidate processes
+closed their projects and exited successfully (102/102 groups in total).
+No in-scope production defect was confirmed.
+
+A separate disposable API harness passed 12/12 groups, including missing Git,
+missing Codex and simulated model unavailability. It is excluded from the
+five-round total. The standard suite also covers partial hunks, malformed
+encoding and model replies, real child-process timeout, cancellation and
+descendant cleanup. Every provider response in the IDE was synthetic.
+
+### Native UI boundary and setup issues
+
+The packaged 1.1.18 plugin and a separate test companion loaded in current
+PyCharm on a private Xvfb display. The fresh profile stopped at the PyCharm
+User Agreement. No agreement was accepted. No native Settings or Commit action
+completed. The experimental companion was kept outside the repository.
+No Gradle plugin upgrade was needed for this attempt. Native click concurrency,
+window closure in flight, dynamic unload, accessibility, macOS and Windows UI,
+and live-provider behavior remain unverified. Headless reentrancy and disposal
+cannot establish native background timing.
+
+The initial offline build lacked compiler instrumentation dependencies. Two
+launch attempts had no ZIP and the first companion descriptor omitted a platform
+dependency. The initial verifier home was read-only. These setup failures are
+excluded. A network-enabled build, corrected descriptor and writable verifier
+home resolved the respective setup issues. Warnings included IDE service
+overrides, slow workspace events, headless JCEF, repository synchronization, cache/model loading,
+shared indexes, deprecated APIs, font cache access and verifier SDK layout.
+The current SDK exceeds the minimum target. The bounded upper build remains
+intentional. These warnings remain unresolved.
+
+### Published distribution
+
+GitHub [v1.1.18](https://github.com/nvxraM/CodexCommit/releases/tag/v1.1.18)
+matched its uploaded SHA256SUMS:
+`3ffec1ba6e35ca4c641a7b711b4d599313ae1769154d9ecc7f74f4e26d9fe0fb`.
+Its ZIP passed Plugin Verifier 1.411 on current PyCharm (1/1). All 72 inner
+JAR entries matched [Marketplace update 1232593](https://plugins.jetbrains.com/plugin/35249-codexcommit/versions/stable/1232593).
+Authenticated reads showed 1.1.18 approved, listed and visible, no pending
+update and `isModificationAllowed=false`. The returned metadata did not contain
+detailed Marketplace verification results. Read access does not establish upload
+rights. This regression and its documentation do not change the distributed
+plugin. The existing release and Marketplace version remain in place.
+
+### Final local checks
+
+After round 5, the forced 2026.2.4 build passed 186/186 groups (34 core,
+50 IDE boundary, 40 source archive, 62 release guard). No optional branch
+was skipped. The disabled JUnit task is excluded. The archive audit, plugin
+structure and configuration tasks completed. Only the manifest differed
+inside the rebuilt JAR compared with GitHub. Plugin Verifier 1.411 reported
+Compatible on 3/3 targets, PY-262.10968.92, PY-262.11879.98 and PY-263.9005.85.
+The first invocation found only two SDK paths. The minimum SDK was checked
+separately. Binary compatibility does not establish interactive behavior.
+
 ## Maintenance - valid executable Settings regression - 19 December 2026
 
 Remote main was `79100c3cb397004bad30ebe7dd90d44c0a5968f5`. The retained checkout

@@ -1,6 +1,12 @@
 # Selected unversioned file QA
 
-The current 19 December 2026 maintenance pass is recorded in
+The [26 December 2026 maintenance pass](VERIFICATION.md#maintenance---restored-commit-messages---26-december-2026)
+passed 21/21 candidate baseline groups and 81/81 groups in five additional
+rounds. Each pass checks that an edit followed by a return to the original
+message stops stale work and permits a fresh retry. The native UI attempt
+stopped at the first-run agreement. No authenticated provider was used.
+
+The 19 December 2026 maintenance pass is recorded in
 [VERIFICATION.md](VERIFICATION.md#maintenance---valid-executable-settings-regression---19-december-2026).
 Its candidate baseline passed 19/19 IDE-API groups. The five additional rounds
 passed 71/71 groups. Native GUI and authenticated live-provider checks remain untested.
@@ -108,8 +114,9 @@ It is an opt-in ApplicationStarter, not a normal test-suite entry point. To repr
    headless and command-line modes enabled. Supply a fresh writable `codexcommit.qa.root`.
    Set `idea.config.path`, `idea.system.path`, `idea.plugins.path`, `idea.log.path` and
    `user.home` to separate directories under that root. The harness enforces this boundary.
-4. Supply the absolute native Git path as `codexcommit.qa.git`, and choose
-   `codexcommit.qa.round=1` through `5`. Invoke the registered starter ID.
+4. Supply the absolute native Git path as `codexcommit.qa.git`, and use
+   `codexcommit.qa.round=0` for the baseline. Use a fresh root for each additional
+   round from `1` through `5`. Invoke the registered starter ID.
 5. Inspect `result-round-N.txt`, process exit code and IDE logs. Keep each result.
    Run the full Gradle suite and official verifier against the final production ZIP.
 

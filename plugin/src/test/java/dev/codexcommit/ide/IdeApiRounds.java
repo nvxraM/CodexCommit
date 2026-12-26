@@ -111,6 +111,46 @@ public final class IdeApiRounds implements ApplicationStarter {
   test("regression binary refusal",()->{Files.write(fixture.resolve("binary.txt"),new byte[]{1,0,2});var s=new Selection();s.unversioned.add(file("binary.txt"));refuse(()->s.capture().build(()->false));});
   test("regression empty gitkeep",()->{Files.writeString(fixture.resolve(".gitkeep"),"");var s=new Selection();s.unversioned.add(file(".gitkeep"));require(s.capture().build(()->false).contains(".gitkeep"),"Empty addition omitted");});
 
+  // Equal text can hide intervening edits. Check both freshness gates and a clean retry.
+  for(boolean duringDiscovery:List.of(true,false)){
+   test("edit and restore during "+(duringDiscovery?"model discovery":"generation"),()->{
+    var s=selection();
+    var resolves=new java.util.concurrent.atomic.AtomicInteger();
+    var requests=new java.util.concurrent.atomic.AtomicInteger();
+    var edited=new java.util.concurrent.atomic.AtomicBoolean();
+    backend(new CodexCommitProjectService.Backend(){
+     private void editAndRestore(){
+      edt(()->{
+       String original=s.message.getText();
+       long stamp=s.message.getModificationStamp();
+       WriteAction.run(()->s.message.setText("Temporary edit"));
+       WriteAction.run(()->s.message.setText(original));
+       edited.set(stamp!=s.message.getModificationStamp()&&original.equals(s.message.getText()));
+      });
+     }
+     public String resolveModel(Path executable,BooleanSupplier cancelled){
+      if(resolves.incrementAndGet()==1&&duringDiscovery)editAndRestore();
+      return "gpt-test";
+     }
+     public String generate(Path executable,String prompt,String model,BooleanSupplier cancelled){
+      requests.incrementAndGet();
+      if(resolves.get()==1){
+       if(!duringDiscovery)editAndRestore();
+       return "Stale draft";
+      }
+      return "Fresh draft";
+     }
+    });
+    start(s);
+    int expected=duringDiscovery?0:1;
+    require(edited.get(),"Fixture did not restore the text at a new document revision");
+    require(resolves.get()==1&&requests.get()==expected,"Unexpected request count after edit");
+    require(s.message.getText().equals("User message"),"Stale draft replaced restored message");
+    start(s);
+    require(resolves.get()==2&&requests.get()==expected+1,"Retry did not issue exactly one request");
+    require(s.message.getText().equals("Fresh draft"),"Fresh retry did not apply");
+   });
+  }
   if(round==0){
    test("settings show audited CLI versions",()->{edt(()->{var settings=new CodexCommitConfigurable();try{var panel=(javax.swing.JPanel)settings.createComponent();boolean found=false;for(var component:panel.getComponents())if(component instanceof javax.swing.JLabel label && label.getText().contains(dev.codexcommit.core.CodexRunner.SUPPORTED_CLI_VERSIONS))found=true;require(found,"Settings omit supported CLI versions");require(!settings.isModified(),"Opening settings changed configuration");}finally{settings.disposeUIResources();}});});
    test("executable picker preserves validation reset and discovery",()->{edt(()->{
