@@ -21,6 +21,17 @@ public final class CoreTests {
             OfflineCliAudit.run(Path.of(args[1]), args.length == 3 ? args[2] : "gpt-5.4");
             return;
         }
+        check("Codex 0.180.0 requires an audited Linux x86-64 host", () -> {
+            for (String arch : List.of("amd64", "x86_64")) {
+                require(CodexRunner.isAuditedVersion("codex-cli 0.180.0\n", "Linux", arch), "Accept audited Linux host");
+                for (String os : List.of("Windows 11", "Mac OS X", "LinuxOther", ""))
+                    require(!CodexRunner.isAuditedVersion("codex-cli 0.180.0", os, arch), "Reject other platforms");
+            }
+            for (String arch : List.of("aarch64", "x86", ""))
+                require(!CodexRunner.isAuditedVersion("codex-cli 0.180.0", "Linux", arch), "Reject other architectures");
+            for (String suffix : List.of("-alpha.1", "0", "\nextra"))
+                require(!CodexRunner.isAuditedVersion("codex-cli 0.180.0" + suffix, "Linux", "amd64"), "Require exact release");
+        });
         check("CLI versions require an exact audited stable release", () -> {
             require(CodexRunner.isAuditedVersion("codex-cli 0.160.1\n"), "Retain the previous audited CLI");
             require(CodexRunner.isAuditedVersion("codex-cli 0.163.0\n"), "Accept the newly audited CLI");

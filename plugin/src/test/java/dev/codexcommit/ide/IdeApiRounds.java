@@ -109,7 +109,14 @@ public final class IdeApiRounds implements ApplicationStarter {
   test("regression selected addition and unchanged index",()->{String tree=git("write-tree");require(selection().capture().build(()->false).contains("source.py"),"Missing selected path");require(tree.equals(git("write-tree")),"Index altered");});
   test("regression selection freshness",()->{var s=selection();var snapshot=s.capture();snapshot.build(()->false);edt(()->{require(snapshot.isFresh(),"Initial selection stale");s.unversioned.clear();require(!snapshot.isFresh(),"Removed selection retained");});});
   test("regression binary refusal",()->{Files.write(fixture.resolve("binary.txt"),new byte[]{1,0,2});var s=new Selection();s.unversioned.add(file("binary.txt"));refuse(()->s.capture().build(()->false));});
-  test("regression empty gitkeep",()->{Files.writeString(fixture.resolve(".gitkeep"),"");var s=new Selection();s.unversioned.add(file(".gitkeep"));require(s.capture().build(()->false).contains(".gitkeep"),"Empty addition omitted");});
+  test("regression empty gitkeep",()->{
+   Path placeholder=Files.writeString(fixture.resolve(".gitkeep"),"");
+   // An external write can precede the VFS event. Select the file as the Commit window sees it.
+   var virtual=LocalFileSystem.getInstance().refreshAndFindFileByNioFile(placeholder);
+   require(virtual!=null,"QA setup: missing .gitkeep in VFS");
+   var s=new Selection();s.unversioned.add(VcsUtil.getFilePath(virtual));
+   require(s.capture().build(()->false).contains(".gitkeep"),"Empty addition omitted");
+  });
 
   // Equal text can hide intervening edits. Check both freshness gates and a clean retry.
   for(boolean duringDiscovery:List.of(true,false)){

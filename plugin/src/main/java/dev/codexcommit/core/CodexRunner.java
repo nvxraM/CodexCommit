@@ -24,15 +24,23 @@ import java.util.stream.Stream;
 /** One bounded native CLI process; never runs from the repository or through a shell. */
 public final class CodexRunner {
     public static final String AUDITED_CLI_VERSION = "0.163.0";
-    public static final String SUPPORTED_CLI_VERSIONS = "0.160.1 or " + AUDITED_CLI_VERSION + "; Linux also supports 0.166.0";
+    public static final String SUPPORTED_CLI_VERSIONS = "0.160.1 or " + AUDITED_CLI_VERSION + "; Linux also supports 0.166.0 and Linux x86-64 supports 0.180.0";
 
     static boolean isAuditedVersion(String output) {
         return isAuditedVersion(output, System.getProperty("os.name", ""));
     }
 
     static boolean isAuditedVersion(String output, String os) {
+        return isAuditedVersion(output, os, System.getProperty("os.arch", ""));
+    }
+
+    static boolean isAuditedVersion(String output, String os, String arch) {
         if (output == null) return false;
         String version = output.strip();
+        if (version.equals("codex-cli 0.180.0")) {
+            return os.equalsIgnoreCase("Linux")
+                    && (arch.equalsIgnoreCase("amd64") || arch.equalsIgnoreCase("x86_64"));
+        }
         return List.of("codex-cli 0.160.1", "codex-cli " + AUDITED_CLI_VERSION).contains(version)
                 || (os.toLowerCase(Locale.ROOT).startsWith("linux") && version.equals("codex-cli 0.166.0"));
     }

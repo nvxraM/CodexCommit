@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.19 - native Codex CLI on Linux x86-64
+
+- Accept Codex CLI 0.180.0 only on Linux x86-64. Keep the restricted profile.
+- Check synthetic saved memories and the top-level tool list in the offline audit.
+
 ## 1.1.18 - setup help in Settings
 
 - Open the setup guide from Settings at its requirements section.

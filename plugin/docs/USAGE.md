@@ -3,6 +3,7 @@
 ## Requirements
 
 - Use PyCharm 2026.2.3, 2026.2.4 or 2026.3. The supported build range is `262.10968.92` through `263.*`. See the verification record for tested builds and acceptance limits.
+- For version 1.1.19 and later, Linux x86-64 also supports native Codex CLI `0.180.0`. Other platforms block this CLI version.
 - For version 1.1.14 and later, Linux also supports native Codex CLI `0.166.0`. Windows support for this CLI version remains blocked pending a native audit.
 - For version 1.1.10 and later, install native Codex CLI `0.160.1` or `0.163.0`. Other CLI versions, including 0.174.0, are blocked pending a native policy audit. Settings shows the supported CLI versions.
 - Versions through 1.1.8 require `0.160.1`.

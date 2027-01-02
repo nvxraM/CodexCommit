@@ -1,5 +1,11 @@
 # Selected unversioned file QA
 
+The [2 January 2027 candidate](VERIFICATION.md#1119---linux-x86-64-cli-audit---2-january-2027)
+passed 21/21 baseline and 81/81 additional IDE-API groups. The empty
+`.gitkeep` fixture now refreshes the externally created file before selection.
+See the record for the earlier intermittent failure and setup exclusions.
+Native UI testing stopped at the first-run agreement.
+
 The [26 December 2026 maintenance pass](VERIFICATION.md#maintenance---restored-commit-messages---26-december-2026)
 passed 21/21 candidate baseline groups and 81/81 groups in five additional
 rounds. Each pass checks that an edit followed by a return to the original

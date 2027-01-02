@@ -1,5 +1,86 @@
 # Verification record
 
+## 1.1.19 - Linux x86-64 CLI audit - 2 January 2027
+
+The [stable PyCharm feed](https://data.services.jetbrains.com/products/releases?code=PCP&latest=true&type=release)
+listed 2026.3.2 (PY-263.9005.85). The declared range remains 262.10968.92
+through 263.*. The [stable Codex release](https://github.com/openai/codex/releases/tag/rust-v0.180.0)
+was 0.180.0. The previous release blocked this version. The new check accepts
+the exact version on Linux x86-64 hosts only. It uses the JVM operating system
+and architecture properties. It does not attest the installed binary.
+
+### Native CLI
+
+The Linux x86-64 musl archive for 0.180.0 matched the official SHA-256
+`5e71d014a798f154f0bf569f7b3b580b6506ddc3981fadbe8c7947c9bb8ea008`.
+A separate source copy first tested the candidate. Review of the tagged
+ModelInfo schema, tool registration, memory configuration and local exec
+options showed no need to change the restricted command. The profile disables
+web search and memory features. The new no-read option alone would not disable
+memory generation.
+
+The offline audit now checks the parsed top-level tools and model fields. It
+places synthetic memories in both memory directories. All four accepted Linux
+CLI versions (0.160.1, 0.163.0, 0.166.0 and 0.180.0) passed with gpt-5.4 and
+gpt-5.5 as synthetic model IDs (8/8). Each native process used fake authentication
+and an HTTP stub. Network traces showed only loopback IP connections. The
+large selected prompt arrived intact. The tools array was empty. The audit
+found no unrelated context markers in the body, no memory marker in headers,
+and no prompt or draft markers in the temporary workspace after execution.
+This does not test live authentication, remote defaults, model behavior,
+unobserved storage locations or other operating systems and architectures.
+
+### PyCharm workflows
+
+The current-SDK Gradle build passed 187/187 groups before the fixture change.
+The repository's local helper also passed 35 core and 50 IDE boundary groups.
+One helper-built API baseline passed 20/21. PyCharm rejected a newly created
+empty `.gitkeep` as non-text. A Gradle-built baseline passed 21/21 before
+the test change. The failure was intermittent. The test now refreshes the
+external write in the IDE virtual file system and selects the resulting file.
+No production file check changed. The exact cause of the earlier failure
+was not established.
+
+The following runs used the current Gradle build with the revised test starter
+in disposable copies. Each used a separate PyCharm profile, synthetic Git
+project, IDE document, proxy selection and deterministic backend. The baseline
+used a local bare remote for the commit and push. The counts are scenario
+groups, not user sessions.
+
+| Pass | Focus | Passed / total |
+| --- | --- | ---: |
+| Baseline | Settings, tracked and mixed selection, messages and local push | 21/21 |
+| 1 | Spaces, Unicode and BOM-marked UTF-8 and UTF-16 | 14/14 |
+| 2 | Boundaries, sensitive paths, size, symlinks and Git status changes | 19/19 |
+| 3 | Provider failures, simulated timeout and cancellation | 14/14 |
+| 4 | Repeated starts, stale selection and in-flight disposal | 15/15 |
+| 5 | Ten repeated disk freshness checks and shared regressions | 19/19 |
+
+Five additional rounds passed 81/81 groups. One extra round 4 launch timed
+out during Git mapping before any test ran. A fresh profile completed it.
+The separate supplemental harness passed 12/12 groups, including missing
+Git, missing Codex and simulated model unavailability. The standard suite
+checks partial hunks, malformed responses, process timeout, cancellation
+and descendant cleanup.
+
+The native Xvfb launch stopped at the PyCharm User Agreement. No terms were
+accepted. Native click concurrency, the production Commit toolbar, dynamic
+unload, live provider responses and native Windows and macOS remain untested.
+The API tests use the project service. The native CLI tests exercise discovery
+and the generation command separately from the IDE.
+
+### Build notes
+
+All three Linux PyCharm archives matched their published SHA-256 values.
+The first temporary extraction ran out of space. The incomplete SDK build
+and an offline attempt without cached compiler tasks are excluded. The
+minimum SDK needed a fresh download after cache cleanup. A verifier invocation
+with an unresolved path did not run any checks. Plugin Verifier 1.411 found
+the current-SDK build compatible with PY-263.9005.85. The current SDK exceeds
+the minimum target. The upper bound is intentional. The Gradle plugin upgrade
+notice, deprecated API, shared index, IDE startup and verifier layout warnings
+remain. Binary verification does not establish interactive compatibility.
+
 ## Maintenance - restored commit messages - 26 December 2026
 
 The clean saved checkout was behind GitHub main. A fast-forward brought it to
